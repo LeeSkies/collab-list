@@ -424,10 +424,14 @@ export function GroceryApp() {
       )}
       <SettingsDrawer
         open={settingsOpen}
-        onOpenChange={setSettingsOpen}
+        onOpenChange={(open) => {
+          setSettingsOpen(open)
+          if (!open && toast === t('markdownCopied')) setToast('')
+        }}
         canMutate={canMutate}
         pendingRequestCount={pendingRequests.data?.length ?? 0}
         copyDisabled={products.isLoading || products.isError}
+        copied={toast === t('markdownCopied')}
         onCopyMarkdown={async () => {
           try {
             const markdown = formatGroceryMarkdown(t('appName'), [

@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CaretRight,
   Check,
+  CopySimple,
   Globe,
   SignOut,
   Tag,
@@ -56,7 +57,8 @@ export function SettingsDrawer({
   canMutate,
   pendingRequestCount,
   onCopyMarkdown,
-  copyDisabled
+  copyDisabled,
+  copied
 }: {
   open: boolean
   onOpenChange(open: boolean): void
@@ -64,6 +66,7 @@ export function SettingsDrawer({
   pendingRequestCount: number
   onCopyMarkdown?(): void
   copyDisabled?: boolean
+  copied?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const auth = useAuth()
@@ -222,7 +225,7 @@ export function SettingsDrawer({
                       disabled={copyDisabled}
                       onClick={onCopyMarkdown}
                     >
-                      <Check weight="bold" />
+                      {copied ? <Check weight="bold" /> : <CopySimple />}
                       <span>{t('copyMarkdown')}</span>
                     </button>
                   </div>
