@@ -19,6 +19,8 @@ import { useAuth } from '../auth'
 import { api } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { normalizeText, type ProductSortMode } from '../lib/product'
+import { buildProductGroups } from '../lib/product-groups'
+import { formatGroceryMarkdown } from '../lib/grocery-markdown'
 import type { Product } from '../lib/types'
 import { useGroceryList } from '../hooks/use-grocery-list'
 import { Button } from './ui/button'
@@ -215,6 +217,7 @@ export function GroceryApp() {
     deleteProduct,
     restoreAllProducts
   } = grocery
+  const groupByCategory = sortMode === 'category' && !normalizeText(search)
   const selectedProduct =
     selected && selected.household_id === householdId
       ? (list.find((product) => product.id === selected.id) ?? selected)
@@ -325,7 +328,7 @@ export function GroceryApp() {
               <ProductSection
                 title={t('unpicked')}
                 products={unpicked}
-                groupByCategory={sortMode === 'category' && !normalizeText(search)}
+                groupByCategory={groupByCategory}
                 categories={categories}
                 animateChanges={!categoryFilterOpen}
                 headerAction={
@@ -361,7 +364,7 @@ export function GroceryApp() {
               <ProductSection
                 title={t('picked')}
                 products={picked}
-                groupByCategory={sortMode === 'category' && !normalizeText(search)}
+                groupByCategory={groupByCategory}
                 categories={categories}
                 animateChanges={!categoryFilterOpen}
                 showCount={false}
@@ -424,6 +427,25 @@ export function GroceryApp() {
         onOpenChange={setSettingsOpen}
         canMutate={canMutate}
         pendingRequestCount={pendingRequests.data?.length ?? 0}
+        copyDisabled={products.isLoading || products.isError}
+        onCopyMarkdown={async () => {
+          try {
+            const markdown = formatGroceryMarkdown(t('appName'), [
+              {
+                title: t('unpicked'),
+                groups: buildProductGroups(unpicked, categories, t, groupByCategory)
+              },
+              {
+                title: t('picked'),
+                groups: buildProductGroups(picked, categories, t, groupByCategory)
+              }
+            ])
+            await navigator.clipboard.writeText(markdown)
+            setToast(t('markdownCopied'))
+          } catch {
+            setToast(t('markdownCopyFailed'))
+          }
+        }}
       />
       <CategoryFilterDrawer
         open={categoryFilterOpen}

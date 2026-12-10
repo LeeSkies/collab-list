@@ -54,12 +54,16 @@ export function SettingsDrawer({
   open,
   onOpenChange,
   canMutate,
-  pendingRequestCount
+  pendingRequestCount,
+  onCopyMarkdown,
+  copyDisabled
 }: {
   open: boolean
   onOpenChange(open: boolean): void
   canMutate: boolean
   pendingRequestCount: number
+  onCopyMarkdown?(): void
+  copyDisabled?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const auth = useAuth()
@@ -208,6 +212,22 @@ export function SettingsDrawer({
                   )}
                 </div>
               </section>
+              {onCopyMarkdown && (
+                <section className="settings-group" aria-labelledby="settings-controls-title">
+                  <h2 id="settings-controls-title">{t('settingsControls')}</h2>
+                  <div className="settings-group-list">
+                    <button
+                      type="button"
+                      className="settings-row"
+                      disabled={copyDisabled}
+                      onClick={onCopyMarkdown}
+                    >
+                      <Check weight="bold" />
+                      <span>{t('copyMarkdown')}</span>
+                    </button>
+                  </div>
+                </section>
+              )}
             </div>
           )}
           {view === 'language' && <LanguageSettings />}
